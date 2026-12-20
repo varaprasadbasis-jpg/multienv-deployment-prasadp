@@ -19,7 +19,7 @@ Operating System
 Hardware Specs
 	4 vCPUs, 8 GB RAM, 50 GB Available Disk
 Docker Client Version
-	29.9.3 (API 1.56 | Go go1.26.10 | windows/amd64)
+	29.9.3 (API 1.56 | Go go1.26.10 | windows/X64)
 Network Name
 	multienv_multienv-net
 Network Driver
@@ -51,13 +51,13 @@ Check Port Availability (Linux / macOS / WSL)
 bash
 PS C:\Users\varap&gt; wsl
 prasad@DESKTOP:/mnt/c/Users/varap$ lsof -i :3000 -i :3001 -i :3002
-Use code with caution.
+
 
 Check Port Availability (Windows PowerShell)
 
 powershell
 PS C:\Users\varap&gt; netstat -ano | findstr "3000 3001 3002"
-Use code with caution.
+
 
 2. Network Inspection & Verification
 
@@ -67,7 +67,7 @@ List Active Docker Networks
 
 powershell
 PS C:\Users\varap\OneDrive\Documents\multienv&gt; docker network ls
-Use code with caution.
+
 Output:
 text
 NETWORK ID     NAME                    DRIVER    SCOPE
@@ -79,7 +79,57 @@ fdeabfb20a3a   multienv_multienv-net   bridge    local
 Use code with caution.
 
 Inspect multienv_multienv-net
+[
+    {
+        "Name": "multienv_multienv-net",
+        "Id": "fdeabfb20a3ac393aaee916addc6adb11552574c49d15a3335cb8b8d832fc9d7",
+        "Created": "2026-12-20T11:05:38.633333318Z",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": null,
+            "Config": [
+                {
+                    "Subnet": "172.19.0.0/16",
+                    "Gateway": "172.19.0.1"
+                }
+            ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {
+            "com.docker.network.enable_ipv4": "true",
+            "com.docker.network.enable_ipv6": "false"
+        },
+        "Labels": {
+            "com.docker.compose.config-hash": "5ab5cb902f8e7901f6237bb734e87aede85baea3dcf3553f4d7862a51d799a77",
+            "com.docker.compose.network": "multienv-net",
+            "com.docker.compose.project": "multienv",
+        },
+                "Name": "ticket-frontend",
+                "EndpointID": "ec2e39cdf761082ba81fa4843b6ed0481f2eeeffd7a4405c23e2f3e0b8234b81",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "172.19.0.0/16": {
+                        "IPsInUse": 4,
+                        "DynamicIPsAvailable": 65532
+                    }
+                }
+            }
+        }
+    }
+]
 
-powershell
-PS C:\Users\varap\OneDrive\Documents\multienv&gt; docker network inspect multienv_multienv-net
-Use code with caution.
+
