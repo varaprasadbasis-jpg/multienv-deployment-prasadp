@@ -15,21 +15,17 @@ Deployment Option A: Local Host Environment Setup, Network Configuration, and In
   * `3002/TCP` — Production Flask Backend (`http://localhost:3002`)
 
 
-Component	Specification
-Deployment Type
-	Local Host Environment (Docker Engine + Docker Compose)
-Operating System
-	Windows 11 with WSL2
-Hardware Specs
-	4 vCPUs, 8 GB RAM, 50 GB Available Disk
-Docker Client Version
-	29.9.3 (API 1.56 | Go go1.26.10 | windows/amd64)
-Network Name
-	multienv_multienv-net
-Network Driver
-	bridge (Custom isolated network for inter-service communication)
-Subnet / Gateway
-	172.19.0.0/16 / 172.19.0.1
+### Environment Specifications
+
+| Component | Specification |
+| :--- | :--- |
+| **Deployment Type** | Local Host Environment (Docker Engine + Docker Compose) |
+| **Operating System** | Windows 11 with WSL2 |
+| **Hardware Specs** | 4 vCPUs, 8 GB RAM, 50 GB Available Disk |
+| **Docker Client Version** | `29.9.3` (API 1.56 \| Go go1.26.10 \| windows/amd64) |
+| **Network Name** | `multienv_multienv-net` |
+| **Network Driver** | `bridge` (Custom isolated network for inter-service communication) |
+| **Subnet / Gateway** | `172.19.0.0/16` / `172.19.0.1` |
 
 Infrastructure & Environment SpecificationsExport to Sheets
 
