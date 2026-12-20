@@ -65,18 +65,21 @@ Verify that Docker Compose created the custom isolated bridge network and attach
 
 List Active Docker Networks
 
-powershell
-PS C:\Users\varap\OneDrive\Documents\multienv&gt; docker network ls
-Use code with caution.
-Output:
-text
-NETWORK ID     NAME                    DRIVER    SCOPE
-175750d702e6   bridge                  bridge    local
-e70a1ca783dd   host                    host      local
-bbdceca92358   kind                    bridge    local
-fdeabfb20a3a   multienv_multienv-net   bridge    local
-90fc7183e5e9   none                    null      local
-Use code with caution.
+### Docker Networks Verification (`docker network ls`)
+
+Command executed:
+```powershell
+docker network ls
+```
+
+| Network ID | Name | Driver | Scope |
+| :--- | :--- | :--- | :--- |
+| `175750d702e6` | `bridge` | `bridge` | `local` |
+| `e70a1ca783dd` | `host` | `host` | `local` |
+| `bbdceca92358` | `kind` | `bridge` | `local` |
+| `fdeabfb20a3a` | **`multienv_multienv-net`** | **`bridge`** | **`local`** |
+| `90fc7183e5e9` | `none` | `null` | `local` |
+
 
 Inspect multienv_multienv-net
 
