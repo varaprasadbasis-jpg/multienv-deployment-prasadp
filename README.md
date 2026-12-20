@@ -344,6 +344,19 @@ RawContent        : HTTP/1.1 200 OK
                     Date: Sun, 20 Dec 2026 12:41:15 GMT
                     ETag: "6b27b581-141"
 ```
+#### 2. Production Route (`http://localhost:3000/dev`)
+```powershell
+PS C:\Users\varap\OneDrive\Documents\multienv> curl http://localhost:3000/prod
+
+StatusCode        : 200
+StatusDescription : OK
+RawContent        : HTTP/1.1 200 OK
+                    Connection: keep-alive
+                    Accept-Ranges: bytes
+                    Content-Length: 321
+                    Content-Type: text/html
+                    Date: Sun, 20 Dec 2026 12:45:14 GMT
+                    ETag: "6b27b581-141"
 
 #### 2. Production Route (`http://localhost:3000/prod`)
 ```powershell
