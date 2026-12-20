@@ -135,3 +135,183 @@ PS C:\Users\varap\OneDrive\Documents\multienv&gt; docker network inspect multien
     }
 ]
 ```
+## 2. Docker Configuration
+
+Each service is containerized with its own dedicated `Dockerfile` and orchestrated through a unified `docker-compose.yml` file.
+
+### A. Backend Development Dockerfile (`backend/dev/Dockerfile`)
+Configured with Python 3.11-slim and Flask's built-in development server with debug mode enabled for live code updates during development.
+
+```dockerfile
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+EXPOSE 3001
+
+ENV FLASK_APP=app.py
+ENV FLASK_ENV=development
+CMD ["flask", "run", "--host=0.0.0.0", "--port=3001", "--debug"]
+```
+
+### B. Backend Production Dockerfile (`backend/prod/Dockerfile`)
+Configured with **Gunicorn** (a production-grade WSGI HTTP server) running multiple worker processes for stability, concurrency, and security.
+
+```dockerfile
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt && pip install --no-cache-dir gunicorn
+
+COPY . .
+
+EXPOSE 3002
+
+CMD ["gunicorn", "--bind", "0.0.0.0:3002", "--workers", "2", "app:app"]
+```
+
+### C. Frontend Dockerfile (`frontend/Dockerfile`)
+Uses a **multi-stage build** (Node 18 Alpine to compile static React assets, Nginx Alpine to serve them) to minimize image size, with `try_files` configured to support React client-side routing (`/dev` and `/prod`).
+
+```dockerfile
+# Stage 1: Build React Application
+FROM node:18-alpine AS build
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+RUN npm run build
+
+# Stage 2: Serve with lightweight Nginx
+FROM nginx:alpine
+
+COPY --from=build /app/build /usr/share/nginx/html
+
+RUN echo 'server { \
+    listen 3000; \
+    location / { \
+        root /usr/share/nginx/html; \
+        index index.html index.htm; \
+        try_files uri uri/ /index.html; \
+    } \
+}' > /etc/nginx/conf.d/default.conf
+
+EXPOSE 3000
+
+CMD ["nginx", "-g", "daemon off;"]
+```
+
+### D. Docker Compose Configuration (`docker-compose.yml`)
+Defines all three services, attaches environment variable files (`.env`), maps host ports, and connects containers on the isolated `multienv-net` bridge network.
+
+```yaml
+services:
+  backend-dev:
+    build:
+      context: ./backend/dev
+      dockerfile: Dockerfile
+    container_name: ticket-backend-dev
+    ports:
+      - "3001:3001"
+    env_file:
+      - ./backend/dev/.env
+    volumes:
+      - ./backend/dev:/app
+    networks:
+      - multienv-net
+    restart: unless-stopped
+
+  backend-prod:
+    build:
+      context: ./backend/prod
+      dockerfile: Dockerfile
+    container_name: ticket-backend-prod
+    ports:
+      - "3002:3002"
+    env_file:
+      - ./backend/prod/.env
+    networks:
+      - multienv-net
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ticket-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend-dev
+      - backend-prod
+    networks:
+      - multienv-net
+    restart: unless-stopped
+
+networks:
+  multienv-net:
+    driver: bridge
+```
+
+### E. Environment Variable Configuration
+* **`backend/dev/.env`**:
+  ```env
+  FLASK_ENV=development
+  PORT=3001
+  ```
+* **`backend/prod/.env`**:
+  ```env
+  FLASK_ENV=production
+  PORT=3002
+  ```
+
+---
+
+## 3. Application Deployment
+
+### Step 1: Verify Required Tools
+Verify Docker Desktop and Docker Compose v2 are installed and running on Windows 11 (WSL2):
+```powershell
+docker --version
+docker compose version
+```
+
+### Step 2: Build and Deploy Services with Docker Compose
+Navigate to the project root (`C:\Users\varap\OneDrive\Documents\multienv`) and start all containers in detached mode:
+```powershell
+docker compose up -d --build
+
+```
+
+### Step 3: Verify All Services Are Running
+Confirm that `ticket-frontend`, `ticket-backend-dev`, and `ticket-backend-prod` are running (`Up`) with expected port mappings:
+```powershell
+docker ps
+```
+
+Inspect real-time container startup and runtime logs to verify zero application errors:
+```powershell
+docker compose logs -f
+```
+
+### Step 4: Verify Inter-Service Connectivity & Endpoints
+1. **Docker Bridge Network Verification:**
+   ```powershell
+   docker network inspect multienv_multienv-net
+   ```
+   *(Confirmed 4 active IPs in subnet `172.19.0.0/16` covering the gateway and all 3 containers).*
+
+2. **Browser & Endpoint Verification:**
+   * **Frontend Dashboard:** `http://localhost:3000`
+   * **Development Environment:** `http://localhost:3000/dev` (Communicates with `backend-dev` on port `3001`)
+   * **Production Environment:** `http://localhost:3000/prod` (Communicates with `backend-prod` on port `3002`)
