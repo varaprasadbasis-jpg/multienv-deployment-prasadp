@@ -1,29 +1,29 @@
 Option A: Local Environment Setup 
 1. Configure Local Networking & Firewall
-•	Host Port Mappings: ports 3000, 3001, and 3002 are free on  local machine before deploying:
+***Host Port Mappings: ports 3000, 3001, and 3002 are free on  local machine before deploying:
 bash
-# Check if ports 3000, 3001, or 3002 are already in use (Linux/Mac)
+***# Check if ports 3000, 3001, or 3002 are already in use (Linux/Mac)
 
 PS C:\Users\varap> wsl
-prasad@DESKTOP: /mnt/c/Users/varap$ lsof -i :3000 -i :3001 -i :3002
+***prasad@DESKTOP: /mnt/c/Users/varap$ lsof -i :3000 -i :3001 -i :3002
 
 
 powershell
 # Check on Windows PowerShell
-netstat -ano | findstr "3000 3001 3002"
+***netstat -ano | findstr "3000 3001 3002"
 
 Inspect the Created Network (Capture screenshot for Evidence Package):
 bash
-docker network ls
+***docker network ls***
 PS C:\Users\varap\OneDrive\Documents\multienv> docker network ls
-NETWORK ID     NAME                    DRIVER    SCOPE
-175750d702e6   bridge                  bridge    local
-e70a1ca783dd   host                    host      local
-bbdceca92358   kind                    bridge    local
-fdeabfb20a3a   multienv_multienv-net   bridge    local
-90fc7183e5e9   none                    null      local
+***NETWORK ID     NAME                    DRIVER    SCOPE
+***175750d702e6   bridge                  bridge    local
+***e70a1ca783dd   host                    host      local
+***bbdceca92358   kind                    bridge    local
+***fdeabfb20a3a   multienv_multienv-net   bridge    local
+***90fc7183e5e9   none                    null      local
 
-docker network inspect multienv_multienv-net
+***docker network inspect multienv_multienv-net
 PS C:\Users\varap\OneDrive\Documents\multienv> docker network inspect multienv_multienv-net
 [
     {
@@ -85,20 +85,20 @@ PS C:\Users\varap\OneDrive\Documents\multienv> docker network inspect multienv_m
 
 Infrastructure & Environment Specifications
 
-Deployment Type:** Local Host Environment (Docker Engine + Docker Compose)
-Operating System:**  Windows 11 with WSL2 
-Hardware Specs:**   4 vCPUs, 8 GB RAM, 50 GB Available Disk]
-Docker VersionClient:
+***Deployment Type:** Local Host Environment (Docker Engine + Docker Compose)
+***Operating System:**  Windows 11 with WSL2 
+***Hardware Specs:**   4 vCPUs, 8 GB RAM, 50 GB Available Disk]
+***Docker VersionClient:
                              Version:           29.9.3
                             API version:       1.56
                             Go version:        go1.26.10
                           OS/Arch:           windows/amd64
 
  
- Network Configuration:**
- Network Name:** `multienv_multienv-net`
- Driver:** `bridge` (custom isolated network for inter-service communication)
-  Exposed Host Ports:**
-  ‘3000/TCP` — Frontend React Application (Nginx)
-  `3001/TCP` — Development Flask Backend
-   ‘3002/TCP` — Production Flask Backend (Gunicorn)
+ ***Network Configuration:**
+ ***Network Name:** `multienv_multienv-net`
+ ***Driver:** `bridge` (custom isolated network for inter-service communication)
+  ***Exposed Host Ports:**
+  ***‘3000/TCP` — Frontend React Application (Nginx)
+  ***`3001/TCP` — Development Flask Backend
+   ***‘3002/TCP` — Production Flask Backend (Gunicorn)
