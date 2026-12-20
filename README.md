@@ -1,135 +1,168 @@
-Multi-Environment Ticket Application — Local Deployment
+# Multi-Environment Ticket Management Application Deployment
 
-Deployment Option A: Local Host Environment Setup, Network Configuration, and Infrastructure Specifications.
+A containerized multi-environment ticket management application featuring a React frontend served via Nginx and two isolated Flask backend services (Development and Production) orchestrated with Docker Compose.
 
-📋 Table of Contents
+---
 
-• Infrastructure & Environment Specifications
-• 1. Configure Local Networking & Firewall
-• 2. Network Inspection & Verification
+## 1. Infrastructure & Environment Specifications
 
-Infrastructure & Environment Specifications
+* **Deployment Type:** Local Host Environment (Windows + Docker Desktop / WSL2)
+* **Operating System:** Windows 10/11 (64-bit) with WSL2 Backend
+* **Container Engine:** Docker Desktop (Docker Engine + Docker Compose v2)
+* **Network Configuration:**
+  * **Network Name:** `multienv_multienv-net`
+  * **Driver:** `bridge` (custom isolated network for inter-service communication)
+  * **Subnet / Gateway:** `172.19.0.0/16` / `172.19.0.1`
+  * **Connected Containers:** `ticket-frontend`, `ticket-backend-dev`, `ticket-backend-prod`
 
+### Port Mapping & Access URLs
 
-Component	Specification
-Deployment Type
-	Local Host Environment (Docker Engine + Docker Compose)
-Operating System
-	Windows 11 with WSL2
-Hardware Specs
-	4 vCPUs, 8 GB RAM, 50 GB Available Disk
-Docker Client Version
-	29.9.3 (API 1.56 | Go go1.26.10 | windows/X64)
-Network Name
-	multienv_multienv-net
-Network Driver
-	bridge (Custom isolated network for inter-service communication)
-Subnet / Gateway
-	172.19.0.0/16 / 172.19.0.1
+| Service | Container Name | Host Port | Container Port | Access URL |
+| :--- | :--- | :--- | :--- | :--- |
+| **Frontend Dashboard** | `ticket-frontend` | `3000` | `3000` | `http://localhost:3000` |
+| **Development Environment (UI)** | `ticket-frontend` | `3000` | `3000` | `http://localhost:3000/dev` |
+| **Production Environment (UI)** | `ticket-frontend` | `3000` | `3000` | `http://localhost:3000/prod` |
+| **Development Backend API** | `ticket-backend-dev` | `3001` | `3001` | `http://localhost:3001` |
+| **Production Backend API** | `ticket-backend-prod` | `3002` | `3002` | `http://localhost:3002` |
 
-Infrastructure & Environment SpecificationsExport to Sheets
+---
 
-Exposed Host Ports
+## 2. Project Structure
 
+```text
+multiEnv/
+├── docker-compose.yml
+├── README.md
+├── backend/
+│   ├── dev/
+│   │   ├── app.py
+│   │   ├── requirements.txt
+│   │   ├── Dockerfile
+│   │   └── .env
+│   └── prod/
+│       ├── app.py
+│       ├── requirements.txt
+│       ├── Dockerfile
+│       └── .env
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   ├── Dockerfile
+│   └── package.json
+├── screenshots/
+│   ├── 01-docker-ps.png
+│   ├── 02-docker-logs.png
+│   ├── 03-network-test.png
+│   ├── 04-frontend-dashboard.png
+│   ├── 05-dev-endpoint.png
+│   └── 06-prod-endpoint.png
+└── submission/
+    └── submission-info.txt
+```
 
-Port / Protocol	Service Description
-3000/TCP
-	Frontend React Application (Nginx)
-3001/TCP
-	Development Flask Backend
-3002/TCP
-	Production Flask Backend (Gunicorn)
+---
 
-Exposed Host PortsExport to Sheets
+## 3. Prerequisites & Dependencies
 
-1. Configure Local Networking & Firewall
+* **Docker Desktop** installed and running (`docker --version`)
+* **Docker Compose** v2+ (`docker compose version`)
+* Available local TCP ports: `3000`, `3001`, and `3002`
+* **Backend Dependencies:** Python 3.11, Flask, Flask-CORS, python-dotenv, Gunicorn (Production)
+* **Frontend Dependencies:** Node.js 18 (build stage), React, Nginx Alpine (runtime stage)
 
-Before deploying the containers, verify that host ports 3000, 3001, and 3002 are available on your local machine.
+---
 
-Check Port Availability (Linux / macOS / WSL)
+## 4. Quick Start & Step-by-Step Deployment Guide
 
-bash
-PS C:\Users\varap&gt; wsl
-prasad@DESKTOP:/mnt/c/Users/varap$ lsof -i :3000 -i :3001 -i :3002
+### Step 1: Clone the Repository
+```bash
+git clone https://github.com[YourUsername]/multienv-deployment-[Name].git
+cd multienv-deployment-[Name]
+```
 
+### Step 2: Verify Environment Files
+Ensure `.env` files exist in both backend directories:
+* `backend/dev/.env`:
+  ```env
+  FLASK_ENV=development
+  PORT=3001
+  ```
+* `backend/prod/.env`:
+  ```env
+  FLASK_ENV=production
+  PORT=3002
+  ```
 
-Check Port Availability (Windows PowerShell)
+### Step 3: Build and Start All Containers
+```bash
+docker compose up -d --build
+```
 
-powershell
-PS C:\Users\varap&gt; netstat -ano | findstr "3000 3001 3002"
+### Step 4: Verify Container Health & Logs
+```bash
+# Check that all 3 containers are Up and healthy
+docker ps
 
+# View real-time logs across all services
+docker compose logs -f
+```
 
-2. Network Inspection & Verification
+### Step 5: Verify Network Connectivity
+```bash
+# Inspect custom bridge network and connected containers
+docker network inspect multienv_multienv-net
+```
 
-Verify that Docker Compose created the custom isolated bridge network and attached the containers properly.
+### Step 6: Stop and Clean Up (When Finished)
+```bash
+docker compose down
+```
 
-List Active Docker Networks
+---
 
-powershell
-PS C:\Users\varap\OneDrive\Documents\multienv&gt; docker network ls
+## 5. Architecture & Design Choices
 
-Output:
-text
-NETWORK ID     NAME                    DRIVER    SCOPE
-175750d702e6   bridge                  bridge    local
-e70a1ca783dd   host                    host      local
-bbdceca92358   kind                    bridge    local
-fdeabfb20a3a   multienv_multienv-net   bridge    local
-90fc7183e5e9   none                    null      local
-Use code with caution.
+* **Development Backend (`backend/dev/Dockerfile`):** Runs on Python 3.11-slim with Flask's debug server (`--debug`) and a local volume bind mount (`./backend/dev:/app`) so code updates reflect immediately during development.
+* **Production Backend (`backend/prod/Dockerfile`):** Uses **Gunicorn** WSGI server (`--workers 2`) without host volume mounts for improved concurrency, stability, and security.
+* **Frontend (`frontend/Dockerfile`):** Uses a **multi-stage Docker build** (Node 18 Alpine to compile React static assets, Nginx Alpine to serve them) to minimize image size. Nginx is configured with `try_files $uri $uri/ /index.html;` so client-side routes (`/dev` and `/prod`) load cleanly without 404 errors on page refresh.
 
-Inspect multienv_multienv-net
-[
-    {
-        "Name": "multienv_multienv-net",
-        "Id": "fdeabfb20a3ac393aaee916addc6adb11552574c49d15a3335cb8b8d832fc9d7",
-        "Created": "2026-12-20T11:05:38.633333318Z",
-        "Scope": "local",
-        "Driver": "bridge",
-        "EnableIPv4": true,
-        "EnableIPv6": false,
-        "IPAM": {
-            "Driver": "default",
-            "Options": null,
-            "Config": [
-                {
-                    "Subnet": "172.19.0.0/16",
-                    "Gateway": "172.19.0.1"
-                }
-            ]
-        },
-        "Internal": false,
-        "Attachable": false,
-        "Ingress": false,
-        "ConfigFrom": {
-            "Network": ""
-        },
-        "ConfigOnly": false,
-        "Options": {
-            "com.docker.network.enable_ipv4": "true",
-            "com.docker.network.enable_ipv6": "false"
-        },
-        "Labels": {
-            "com.docker.compose.config-hash": "5ab5cb902f8e7901f6237bb734e87aede85baea3dcf3553f4d7862a51d799a77",
-            "com.docker.compose.network": "multienv-net",
-            "com.docker.compose.project": "multienv",
-        },
-                "Name": "ticket-frontend",
-                "EndpointID": "ec2e39cdf761082ba81fa4843b6ed0481f2eeeffd7a4405c23e2f3e0b8234b81",
-                "IPv6Address": ""
-            }
-        },
-        "Status": {
-            "IPAM": {
-                "Subnets": {
-                    "172.19.0.0/16": {
-                        "IPsInUse": 4,
-                        "DynamicIPsAvailable": 65532
-                    }
-                }
-            }
-        }
-    }
-]
+---
 
+## 6. Assumptions & Limitations
 
+* **Local Host Deployment:** The application is deployed locally on `localhost` rather than a cloud VM; therefore, API endpoints target `http://localhost:3001` and `http://localhost:3002`.
+* **Browser-Side Execution:** Because React executes in the user's web browser outside the Docker bridge network, API requests route through mapped host ports (`3001` and `3002`) with `flask-cors` enabled on both backends.
+* **Ephemeral Data Storage:** Unless backed by an external database volume, in-memory ticket data resets if backend containers are recreated.
+
+---
+
+## 7. Troubleshooting Guide
+
+| Issue | Cause | Solution |
+| :--- | :--- | :--- |
+| `failed to connect to the docker API at npipe://...` | Docker Desktop daemon is not running on Windows. | Launch **Docker Desktop**, wait until the engine status turns green, and re-run `docker compose up -d`. |
+| `Bind for 0.0.0.0:3000 failed: port is already allocated` | Another local app is using port `3000`, `3001`, or `3002`. | Find and stop the conflicting process (`netstat -ano \| findstr "3000"`) or update the host port in `docker-compose.yml`. |
+| `404 Not Found` when refreshing `/dev` or `/prod` | Nginx looks for a physical directory instead of React Router. | Ensure `try_files $uri $uri/ /index.html;` is present in `/etc/nginx/conf.d/default.conf` inside `frontend/Dockerfile`. |
+| Frontend loads but API requests fail (CORS / Network Error) | Backend CORS is disabled or API URL points to internal Docker hostname. | Ensure `CORS(app)` is configured in `app.py` and frontend API URLs point to `http://localhost:3001` and `http://localhost:3002`. |
+
+---
+
+## 8. Testing & Verification Evidence
+
+### Running Containers (`docker ps`)
+![Running Containers](screenshots/01-docker-ps.png)
+
+### Service Logs (`docker compose logs`)
+![Service Logs](screenshots/02-docker-logs.png)
+
+### Network Inspection (`docker network inspect multienv_multienv-net`)
+![Network Inspection](screenshots/03-network-test.png)
+
+### Frontend Dashboard (`http://localhost:3000`)
+![Frontend Dashboard](screenshots/04-frontend-dashboard.png)
+
+### Development Environment (`http://localhost:3000/dev`)
+![Development Environment](screenshots/05-dev-endpoint.png)
+
+### Production Environment (`http://localhost:3000/prod`)
+![Production Environment](screenshots/06-prod-endpoint.png)
