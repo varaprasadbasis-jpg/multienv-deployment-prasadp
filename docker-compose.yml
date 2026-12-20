@@ -1,24 +1,46 @@
 services:
-  # Shared service (always starts)
-  db:
-    image: postgres:16
-    environment:
-      POSTGRES_PASSWORD: secret
-    ports:
-      - "5432:5432"
-
-  # Backend Option A (e.g., Development)
   backend-dev:
-    build: ./backend-dev
+    build:
+      context: ./backend/dev
+      dockerfile: Dockerfile
+    container_name: ticket-backend-dev
     ports:
-      - "8000:8000"
-    profiles:
-      - dev
+      - "3001:3001"
+    env_file:
+      - ./backend/dev/.env
+    volumes:
+      - ./backend/dev:/app
+    networks:
+      - multienv-net
+    restart: unless-stopped
 
-  # Backend Option B (e.g., Production or alternative stack)
   backend-prod:
-    build: ./backend-prod
+    build:
+      context: ./backend/prod
+      dockerfile: Dockerfile
+    container_name: ticket-backend-prod
     ports:
-      - "8000:8000"
-    profiles:
-      - prod
+      - "3002:3002"
+    env_file:
+      - ./backend/prod/.env
+    networks:
+      - multienv-net
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ticket-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend-dev
+      - backend-prod
+    networks:
+      - multienv-net
+    restart: unless-stopped
+
+networks:
+  multienv-net:
+    driver: bridge
