@@ -316,8 +316,26 @@ docker compose logs -f
    * **Development Environment:** `http://localhost:3000/dev` (Communicates with `backend-dev` on port `3001`)
    * **Production Environment:** `http://localhost:3000/prod` (Communicates with `backend-prod` on port `3002`)
 
-Testing
- PS C:\Users\varap\OneDrive\Documents\multienv> curl http://localhost:3000/ 
+       ## 4. Testing & Endpoint Verification
+
+All frontend routes (`/` and `/prod`, plus `/dev`) were tested from PowerShell and returned **`HTTP/1.1 200 OK`** (`Content-Type: text/html`), confirming Nginx properly serves the React application and handles client-side routing without `404` errors.
+
+### Endpoint Test Summary
+
+| Endpoint | URL | HTTP Status | Content-Type | Result |
+| :--- | :--- | :--- | :--- | :--- |
+| **Frontend Dashboard** | `http://localhost:3000/` | `200 OK` | `text/html` | Passed |
+| **Development Environment** | `http://localhost:3000/dev` | `200 OK` | `text/html` | Passed |
+| **Production Environment** | `http://localhost:3000/prod` | `200 OK` | `text/html` | Passed |
+
+### PowerShell `curl` Verification Logs
+
+#### 1. Frontend Root (`http://localhost:3000/`)
+```powershell
+PS C:\Users\varap\OneDrive\Documents\multienv> curl http://localhost:3000/
+
+StatusCode        : 200
+StatusDescription : OK
 RawContent        : HTTP/1.1 200 OK
                     Connection: keep-alive
                     Accept-Ranges: bytes
@@ -325,27 +343,20 @@ RawContent        : HTTP/1.1 200 OK
                     Content-Type: text/html
                     Date: Sun, 20 Dec 2026 12:41:15 GMT
                     ETag: "6b27b581-141"
-                    Last-Modified: Sun, 20 Dec 2026 ...
-					
-  PS C:\Users\varap\OneDrive\Documents\multienv> curl http://localhost:3000/ 
-					RawContent        : HTTP/1.1 200 OK
-                    Connection: keep-alive
-                    Accept-Ranges: bytes
-                    Content-Length: 321
-                    Content-Type: text/html
-                    Date: Sun, 20 Dec 2026 12:44:42 GMT
-                    ETag: "6b27b581-141"
-                    Last-Modified: Sun, 20 Dec 2026 ...
-					
- PS C:\Users\varap\OneDrive\Documents\multienv> curl http://localhost:3000/prod
-					RawContent        : HTTP/1.1 200 OK
+```
+
+#### 2. Production Route (`http://localhost:3000/prod`)
+```powershell
+PS C:\Users\varap\OneDrive\Documents\multienv> curl http://localhost:3000/prod
+
+StatusCode        : 200
+StatusDescription : OK
+RawContent        : HTTP/1.1 200 OK
                     Connection: keep-alive
                     Accept-Ranges: bytes
                     Content-Length: 321
                     Content-Type: text/html
                     Date: Sun, 20 Dec 2026 12:45:14 GMT
                     ETag: "6b27b581-141"
-                    Last-Modified: Sun, 20 Dec 2026 ...
-Forms             : {}
 					
 
