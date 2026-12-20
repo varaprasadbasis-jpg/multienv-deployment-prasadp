@@ -346,7 +346,7 @@ RawContent        : HTTP/1.1 200 OK
 ```
 #### 2. Production Route (`http://localhost:3000/dev`)
 ```powershell
-PS C:\Users\varap\OneDrive\Documents\multienv> curl http://localhost:3000/prod
+PS C:\Users\varap\OneDrive\Documents\multienv> curl http://localhost:3000/dev
 
 StatusCode        : 200
 StatusDescription : OK
