@@ -4,11 +4,15 @@ Deployment Option A: Local Host Environment Setup, Network Configuration, and In
 
 📋 Table of Contents
 
-• Infrastructure & Environment Specifications
-• 1. Configure Local Networking & Firewall
-• 2. Network Inspection & Verification
+## Infrastructure & Environment Specifications
 
-Infrastructure & Environment Specifications
+* **Deployment Environment:** Local Host Machine (Windows 10/11 with Docker Desktop & WSL2)
+* **Project Directory:** `C:\Users\varap\OneDrive\Documents\multienv`
+* **Orchestration Tool:** Docker Compose v2
+* **Exposed Application Ports:**
+  * `3000/TCP` — Frontend React Dashboard (`http://localhost:3000`, `/dev`, `/prod`)
+  * `3001/TCP` — Development Flask Backend (`http://localhost:3001`)
+  * `3002/TCP` — Production Flask Backend (`http://localhost:3002`)
 
 
 Component	Specification
