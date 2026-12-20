@@ -1,0 +1,8 @@
+Student Name: BSV Prasad
+Repository URL: https://github.com/varaprasadbasis-jpg/multienv-deployment-prasadp.git
+Deployment Status: Working
+Access URLs:
+- Development: http://localhost:3000/dev
+- Production: http://localhost:3000/prod
+- Frontend: http://localhost:3000
+Date of Submission: 20-12-2026
